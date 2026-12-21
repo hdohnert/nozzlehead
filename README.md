@@ -14,7 +14,7 @@ A 3D-print shop run by two brothers, Ethan and Justin. It's a real (tiny) busine
 ## Pages
 - `index.html`: the shop
 - `cart.html`: cart and checkout (Venmo or Zelle, then the customer emails the order)
-- `hq.html`: **Boss HQ**, the sales/costs/profit dashboard. Data stays in the browser you use, so always use the same computer and hit **Backup** weekly.
+- **Boss HQ** (the sales/costs/profit dashboard) is no longer on this public site. It's a private Claude page that syncs across devices.
 
 ## How we figure out cost
 ```

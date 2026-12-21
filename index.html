@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer Bros · 3D prints by Ethan & Justin</title>
+<meta name="description" content="Fidget toys, dragons, keychains and desk gadgets, 3D printed by two brothers.">
+<link rel="icon" href="images/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="images/logo.svg" alt="">
+  <a class="brand" href="index.html">Layer Bros</a>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#how" class="hide-sm">How it works</a>
+    <a href="cart.html" class="cartbtn">🛒 <span class="word">Cart</span> <span class="count">0</span></a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="pill">🔥 Fresh off the print bed</span>
+    <h1>Cool stuff, printed <span class="o">layer</span> by <span class="b">layer.</span></h1>
+    <p>Hi! We're Ethan and Justin, two brothers who run a 3D printer. We make fidget dragons, flexi animals, keychains and desk gadgets. Every one is printed, checked and bagged by us.</p>
+    <p style="margin-top:22px"><a class="btn" href="#shop">See the goods →</a> &nbsp; <a class="btn ghost" href="#custom">Custom names ✏️</a></p>
+  </div>
+  <img class="logo-big" src="images/logo.svg" alt="Layer Bros logo">
+</div></section>
+
+<div class="wrap">
+  <div class="bros">
+    <div class="bro"><div class="av" style="background:var(--yellow)">🧑‍🚀</div>
+      <div><h3>Justin · CEO</h3><p>Chief Everything Officer. Picks what we print, sets the prices, counts the money (twice).</p></div></div>
+    <div class="bro"><div class="av" style="background:var(--mint)">🧑‍🔧</div>
+      <div><h3>Ethan · Head of Printing</h3><p>Runs the printer, picks colors, and does the quality checks. If it's wobbly, it doesn't ship.</p></div></div>
+  </div>
+
+  <h2 class="section-title" id="shop">The Shop</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+
+  <h2 class="section-title" id="custom">Custom orders ✏️</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:18px">Want your <b>name, team number or favorite color</b> on something? Add a custom item to your cart and tell us what you want in the order notes. Team orders (5 or more) get <b>$1 off each</b>.</p>
+    <a class="btn alt" href="#shop" onclick="setTimeout(()=>filterTo('Custom'),50)">Show custom items</a>
+  </div>
+
+  <h2 class="section-title" id="how">How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Pick your prints</b><br>Add them to your cart.</div>
+    <div class="step"><div class="n">2</div><b>Pay with Venmo or Zelle</b><br>Checkout shows exactly how.</div>
+    <div class="step"><div class="n">3</div><b>We print it</b><br>Most items are ready in 1–3 days.</div>
+    <div class="step"><div class="n">4</div><b>Pickup or drop-off</b><br>Local only. We'll text you when it's ready.</div>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <b style="font-family:'Baloo 2',system-ui,sans-serif;font-size:22px;color:#fff">Layer Bros</b> · Printed in Westchester, NY by two brothers (and one very patient dad).<br>
+  <small>Small parts, so not for kids under 3. Colors can vary a little from the pictures. · <a href="hq.html">Boss HQ 🔒</a></small>
+</div></footer>
+
+<script src="config.js"></script>
+<script src="products.js"></script>
+<script src="shop.js"></script>
+<script>
+  const cats = ["All", ...new Set(LB_PRODUCTS.map(p => p.category))];
+  let current = "All";
+  function filterTo(c) { current = c; render(); }
+  function render() {
+    document.getElementById("filters").innerHTML = cats.map(c =>
+      `<button class="${c === current ? "on" : ""}" onclick="filterTo('${c}')">${c}</button>`).join("");
+    document.getElementById("grid").innerHTML = LB_PRODUCTS
+      .filter(p => current === "All" || p.category === current)
+      .map(p => `
+      <div class="card">
+        <div class="pic" style="background:${p.color}">
+          ${p.photo ? `<img src="${p.photo}" alt="${p.name}">` : p.emoji}
+          <span class="tag">${p.category}</span>${p.hot ? `<span class="hot">⭐ Bros' pick</span>` : ""}
+        </div>
+        <div class="body">
+          <h3>${p.name}</h3>
+          <p>${p.blurb}</p>
+          <div class="meta">⏱️ ${p.hours < 1 ? Math.round(p.hours * 60) + " min" : p.hours + " hr"} to print</div>
+          <div class="row"><span class="price">${money(p.price)}</span>
+            <button class="add" onclick="addIt('${p.id}', event)">Add +</button></div>
+        </div>
+      </div>`).join("");
+  }
+  function addIt(id, e) {
+    LBCart.add(id, 1);
+    const p = LB_PRODUCTS.find(x => x.id === id);
+    lbToast(p.emoji + " " + p.name + " added!");
+    lbConfetti(e.clientX, e.clientY);
+  }
+  render();
+</script>
+</body>
+</html>

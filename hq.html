@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boss HQ · Layer Bros</title>
+<title>Boss HQ · Nozzlehead</title>
 <link rel="icon" href="images/logo.svg">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -46,7 +46,7 @@
 <body>
 <header class="top"><div class="wrap">
   <img src="images/logo.svg" alt="">
-  <a class="brand" href="index.html">Layer Bros</a>
+  <a class="brand" href="index.html">Nozzlehead</a>
   <nav><a href="index.html">Shop</a><a href="#" style="background:var(--orange)">Boss HQ</a></nav>
 </div></header>
 
@@ -135,7 +135,7 @@
 <script src="products.js"></script>
 <script src="shop.js"></script>
 <script>
-const KEY = "layerbros_hq";
+const KEY = "nozzlehead_hq";
 const C = LB_CONFIG;
 const prod = id => LB_PRODUCTS.find(p => p.id === id) || { name: id, price: 0, grams: 0, hours: 0, handsOnMin: 0, emoji: "❓" };
 let db = load();
@@ -233,7 +233,7 @@ function drawUnit() {
 }
 
 function backup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: "application/json" }));
-  a.download = "layer-bros-backup-" + today() + ".json"; a.click(); }
+  a.download = "nozzlehead-backup-" + today() + ".json"; a.click(); }
 function restore(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { try { db = JSON.parse(t); save(); lbToast("Restored ✅"); } catch (e) { lbToast("That file didn't work"); } }); }
 function wipe() { if (confirm("Erase everything in Boss HQ? (Make a backup first!)")) { db = blank(); save(); } }
 function demo() {

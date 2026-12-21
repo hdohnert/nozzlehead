@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Layer Bros · 3D prints by Ethan & Justin</title>
+<title>Nozzlehead · 3D prints by Ethan & Justin</title>
 <meta name="description" content="Fidget toys, dragons, keychains and desk gadgets, 3D printed by two brothers.">
 <link rel="icon" href="images/logo.svg">
 <link rel="stylesheet" href="style.css">
@@ -11,10 +11,10 @@
 <body>
 <header class="top"><div class="wrap">
   <img src="images/logo.svg" alt="">
-  <a class="brand" href="index.html">Layer Bros</a>
+  <a class="brand" href="index.html">Nozzlehead</a>
   <nav>
     <a href="#shop">Shop</a>
-    <a href="#how" class="hide-sm">How it works</a>
+    <a href="#watch" class="hide-sm">Watch it print</a>
     <a href="cart.html" class="cartbtn">🛒 <span class="word">Cart</span> <span class="count">0</span></a>
   </nav>
 </div></header>
@@ -22,11 +22,11 @@
 <section class="hero"><div class="wrap">
   <div>
     <span class="pill">🔥 Fresh off the print bed</span>
-    <h1>Cool stuff, printed <span class="o">layer</span> by <span class="b">layer.</span></h1>
+    <h1>Cool stuff, <span class="o">hot off</span> the <span class="b">nozzle.</span></h1>
     <p>Hi! We're Ethan and Justin, two brothers who run a 3D printer. We make fidget dragons, flexi animals, keychains and desk gadgets. Every one is printed, checked and bagged by us.</p>
     <p style="margin-top:22px"><a class="btn" href="#shop">See the goods →</a> &nbsp; <a class="btn ghost" href="#custom">Custom names ✏️</a></p>
   </div>
-  <img class="logo-big" src="images/logo.svg" alt="Layer Bros logo">
+  <img class="logo-big" src="images/logo.svg" alt="Nozzlehead logo">
 </div></section>
 
 <div class="wrap">
@@ -40,6 +40,9 @@
   <h2 class="section-title" id="shop">The Shop</h2>
   <div class="filters" id="filters"></div>
   <div class="grid" id="grid"></div>
+
+  <h2 class="section-title" id="watch">Watch it print 🎬</h2>
+  <div id="watchgrid"></div>
 
   <h2 class="section-title" id="custom">Custom orders ✏️</h2>
   <div class="panel">
@@ -57,7 +60,7 @@
 </div>
 
 <footer><div class="wrap">
-  <b style="font-family:'Baloo 2',system-ui,sans-serif;font-size:22px;color:#fff">Layer Bros</b> · Printed in Westchester, NY by two brothers (and one very patient dad).<br>
+  <b style="font-family:'Baloo 2',system-ui,sans-serif;font-size:22px;color:#fff">Nozzlehead</b> · Printed in Westchester, NY by two brothers (and one very patient dad).<br>
   <small>Small parts, so not for kids under 3. Colors can vary a little from the pictures. · <a href="hq.html">Boss HQ 🔒</a></small>
 </div></footer>
 
@@ -73,20 +76,65 @@
       `<button class="${c === current ? "on" : ""}" onclick="filterTo('${c}')">${c}</button>`).join("");
     document.getElementById("grid").innerHTML = LB_PRODUCTS
       .filter(p => current === "All" || p.category === current)
-      .map(p => `
+      .map(p => { const m = lbMedia(p), photo = m.find(x => x.type === "photo"), vids = m.filter(x => x.type !== "photo");
+        return `
       <div class="card">
-        <div class="pic" style="background:${p.color}">
-          ${p.photo ? `<img src="${p.photo}" alt="${p.name}">` : p.emoji}
+        <div class="pic" style="background:${p.color}" onclick="openItem('${p.id}')">
+          ${photo ? `<img src="${photo.src}" alt="${p.name}" loading="lazy">` : p.emoji}
           <span class="tag">${p.category}</span>${p.hot ? `<span class="hot">⭐ Bros' pick</span>` : ""}
+          ${vids.length ? `<span class="vid">▶ ${vids.some(v => v.type === "timelapse" || /time/i.test(v.label || "")) ? "Time-lapse" : "Video"}</span>` : ""}
         </div>
         <div class="body">
           <h3>${p.name}</h3>
           <p>${p.blurb}</p>
+          <button class="more" onclick="openItem('${p.id}')">${m.length ? "📸 See photos & videos" : "🔍 More info"}</button>
           <div class="meta">⏱️ ${p.hours < 1 ? Math.round(p.hours * 60) + " min" : p.hours + " hr"} to print</div>
           <div class="row"><span class="price">${money(p.price)}</span>
             <button class="add" onclick="addIt('${p.id}', event)">Add +</button></div>
         </div>
-      </div>`).join("");
+      </div>`; }).join("");
+  }
+  function viewer(x, p) {
+    if (!x) return `<div class="emo">${p.emoji}</div>`;
+    if (x.type === "photo") return `<img src="${x.src}" alt="${p.name}">`;
+    if (x.type === "youtube") return `<iframe src="https://www.youtube-nocookie.com/embed/${x.id}?rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    return `<video src="${x.src}" controls playsinline ${x.type === "timelapse" ? "autoplay muted loop" : ""}></video>`;
+  }
+  function thumb(x, p) {
+    const lab = x.type === "timelapse" ? "TIME-LAPSE" : x.type === "photo" ? "" : (x.label || "VIDEO").toUpperCase();
+    const inner = x.type === "photo" ? `<img src="${x.src}" alt="">`
+      : x.type === "youtube" ? `<img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="">`
+      : `<video src="${x.src}#t=0.5" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`;
+    return inner + (lab ? `<span class="t">▶ ${lab}</span>` : "");
+  }
+  function openItem(id, i = 0) {
+    const p = LB_PRODUCTS.find(x => x.id === id), m = lbMedia(p);
+    let el = document.getElementById("modal");
+    if (!el) { el = document.createElement("div"); el.id = "modal"; el.className = "modal"; document.body.appendChild(el);
+      el.addEventListener("click", e => { if (e.target === el) closeItem(); }); }
+    el.innerHTML = `<div class="box">
+      <div class="stage" style="background:${m.length ? "#111" : p.color}"><button class="x" onclick="closeItem()" aria-label="Close">✕</button>${viewer(m[i], p)}</div>
+      ${m.length > 1 ? `<div class="thumbs">${m.map((x, j) => `<button class="${j === i ? "on" : ""}" onclick="openItem('${id}',${j})">${thumb(x, p)}</button>`).join("")}</div>` : ""}
+      <div class="info">
+        <h2 style="font-size:34px">${p.emoji} ${p.name}</h2>
+        <p style="font-size:17px">${p.blurb}</p>
+        ${m.length ? "" : `<p class="notice">📸 Real photos coming soon. We're printing it right now!</p>`}
+        <p class="meta" style="color:var(--muted)">⏱️ ${p.hours < 1 ? Math.round(p.hours * 60) + " min" : p.hours + " hr"} to print · Design by ${p.designer} on MakerWorld</p>
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="price">${money(p.price)}</span>
+          <button class="add" onclick="addIt('${p.id}', event)">Add to cart +</button></div>
+      </div></div>`;
+    el.classList.remove("hide"); document.body.style.overflow = "hidden";
+  }
+  function closeItem() { const el = document.getElementById("modal"); if (el) { el.innerHTML = ""; el.classList.add("hide"); } document.body.style.overflow = ""; }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeItem(); });
+  function renderWatch() {
+    const tls = [];
+    LB_PRODUCTS.forEach(p => lbMedia(p).forEach(x => { if (x.type === "timelapse" || (x.type === "youtube" && /time/i.test(x.label || ""))) tls.push({ p, x }); }));
+    document.getElementById("watchgrid").innerHTML = tls.length
+      ? `<div class="watch">${tls.map(({ p, x }) => `<div class="tl">${x.type === "youtube"
+          ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.id}?rel=0" allowfullscreen></iframe>`
+          : `<video src="${x.src}" autoplay muted loop playsinline controls></video>`}<div class="cap">${p.emoji} ${p.name} · ${money(p.price)}</div></div>`).join("")}</div>`
+      : `<div class="soon"><div style="font-size:54px">🎬</div><h3 style="font-size:26px">Time-lapses coming soon!</h3><p style="color:var(--muted)">We're filming our prints from start to finish. Check back to watch a dragon grow layer by layer.</p></div>`;
   }
   function addIt(id, e) {
     LBCart.add(id, 1);
@@ -94,7 +142,7 @@
     lbToast(p.emoji + " " + p.name + " added!");
     lbConfetti(e.clientX, e.clientY);
   }
-  render();
+  render(); renderWatch();
 </script>
 </body>
 </html>

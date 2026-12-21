@@ -112,3 +112,25 @@ header.top .brand,.cartbtn{white-space:nowrap}
   .hero{padding-top:30px}
   .hero .logo-big{max-width:180px;order:-1}
 }
+
+/* media: badges, gallery modal, watch-it-print */
+.card .pic{cursor:pointer}
+.card .vid{position:absolute;bottom:12px;left:12px;background:rgba(27,31,59,.85);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px}
+.card .more{font-weight:800;font-size:13px;color:var(--blue);background:none;border:0;padding:0;text-align:left}
+.modal{position:fixed;inset:0;background:rgba(27,31,59,.75);z-index:60;display:grid;place-items:center;padding:16px}
+.modal .box{background:#fff;border:3px solid var(--navy);border-radius:var(--r);max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:8px 8px 0 var(--navy)}
+.modal .stage{height:min(58vh,520px);overflow:hidden;background:#111;display:grid;place-items:center;position:relative}
+.modal .stage img,.modal .stage video,.modal .stage iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0;background:#111}
+.modal .stage .emo{font-size:140px}
+.modal .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-weight:800;font-size:18px;z-index:2}
+.thumbs{display:flex;gap:8px;padding:12px;overflow-x:auto;border-bottom:2px dashed var(--line)}
+.thumbs button{flex:none;width:76px;height:76px;border-radius:12px;border:3px solid transparent;background:#eef0f7;overflow:hidden;padding:0;position:relative;font-size:28px}
+.thumbs button.on{border-color:var(--orange)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .t{position:absolute;bottom:2px;left:2px;right:2px;background:rgba(27,31,59,.85);color:#fff;font-size:10px;font-weight:800;border-radius:6px}
+.modal .info{padding:18px 20px}
+.watch{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-bottom:40px}
+.watch .tl{background:#fff;border:3px solid var(--navy);border-radius:var(--r);overflow:hidden;box-shadow:6px 6px 0 var(--navy)}
+.watch video,.watch iframe{width:100%;aspect-ratio:16/9;display:block;background:#111;border:0}
+.watch .cap{padding:10px 14px;font-weight:800}
+.soon{border:3px dashed var(--navy);border-radius:var(--r);padding:26px;text-align:center;background:#fff}

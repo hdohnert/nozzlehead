@@ -2,11 +2,11 @@
 //  LAYER BROS SETTINGS  —  change these and the whole site updates
 // ============================================================
 window.LB_CONFIG = {
-  shopName: "Layer Bros",
-  tagline: "Cool stuff, printed layer by layer by Ethan & Justin",
+  shopName: "Nozzlehead",
+  tagline: "Cool stuff, printed by Ethan & Justin",
 
   // ---- PAYMENT (placeholders: swap in the real ones!) ----
-  venmoUser: "LayerBros-PLACEHOLDER",          // Venmo username, no @
+  venmoUser: "Nozzlehead-PLACEHOLDER",          // Venmo username, no @
   zelleContact: "zelle-placeholder@example.com", // Zelle email or phone
   orderEmail: "orders-placeholder@example.com",  // where order emails go
 

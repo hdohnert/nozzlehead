@@ -1,6 +1,6 @@
 // Cart helpers shared by every page (cart lives in this browser's localStorage)
 (function () {
-  const KEY = "layerbros_cart";
+  const KEY = "nozzlehead_cart";
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function write(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} updateBadge(true); }
 
@@ -33,6 +33,9 @@
     t.textContent = msg; t.classList.add("show");
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800);
   };
+
+  // photos & videos for a product (old "photo" field still works)
+  window.lbMedia = p => [...(p.photo ? [{ type: "photo", src: p.photo }] : []), ...(p.media || [])];
 
   window.money = n => "$" + (Math.round(n * 100) / 100).toFixed(2);
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your Cart · Layer Bros</title>
+<title>Your Cart · Nozzlehead</title>
 <link rel="icon" href="images/logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <img src="images/logo.svg" alt="">
-  <a class="brand" href="index.html">Layer Bros</a>
+  <a class="brand" href="index.html">Nozzlehead</a>
   <nav><a href="index.html#shop">← Keep shopping</a><a href="cart.html" class="cartbtn">🛒 <span class="count">0</span></a></nav>
 </div></header>
 
@@ -36,7 +36,7 @@
       <label for="ct">Phone or email, so we can tell you when it's ready</label>
       <input id="ct" placeholder="555-123-4567 or you@email.com">
       <label for="how">Pickup or drop-off?</label>
-      <select id="how"><option>Pickup at the Layer Bros stand</option><option>Local drop-off (we'll text to set it up)</option></select>
+      <select id="how"><option>Pickup at the Nozzlehead stand</option><option>Local drop-off (we'll text to set it up)</option></select>
       <label for="nt">Order notes: names, colors, team numbers</label>
       <textarea id="nt" rows="3" placeholder="Name keychain: 'MAYA' in purple + white. Dragon: orange & yellow"></textarea>
 
@@ -53,8 +53,8 @@
       <h2 style="text-align:center;font-size:36px">Order <span id="oid" class="code"></span> is in!</h2>
       <p style="text-align:center">Now finish paying so the printer can start:</p>
       <div id="payinfo"></div>
-      <p class="notice" style="margin-top:18px">📩 <b>Last step:</b> tap <b>Email our order to Layer Bros</b> so we know what to print. Then we'll print it and text you when it's ready.</p>
-      <p style="text-align:center"><a class="btn alt" id="mail" href="#">Email our order to Layer Bros</a></p>
+      <p class="notice" style="margin-top:18px">📩 <b>Last step:</b> tap <b>Email our order to Nozzlehead</b> so we know what to print. Then we'll print it and text you when it's ready.</p>
+      <p style="text-align:center"><a class="btn alt" id="mail" href="#">Email our order to Nozzlehead</a></p>
     </div>
   </div>
 </div>
@@ -88,9 +88,9 @@
     const contact = document.getElementById("ct").value.trim();
     if (!name || !contact) { lbToast("Please add your name and phone/email 🙏"); return; }
     const lines = LBCart.lines(), total = LBCart.total();
-    const oid = "LB-" + Math.floor(1000 + Math.random() * 9000);
+    const oid = "NH-" + Math.floor(1000 + Math.random() * 9000);
     const itemsTxt = lines.map(l => `${l.qty} x ${l.p.name} (${money(l.sub)})`).join("\n");
-    const note = `Layer Bros order ${oid}`;
+    const note = `Nozzlehead order ${oid}`;
 
     let pay = "";
     if (method === "venmo") {
@@ -109,7 +109,7 @@
     document.getElementById("payinfo").innerHTML = pay;
     document.getElementById("oid").textContent = oid;
 
-    const body = `New Layer Bros order ${oid}\n\nName: ${name}\nContact: ${contact}\n${document.getElementById("how").value}\nPaying by: ${method === "venmo" ? "Venmo" : "Zelle"}\n\n${itemsTxt}\n\nTOTAL: ${money(total)}\n\nNotes: ${document.getElementById("nt").value}`;
+    const body = `New Nozzlehead order ${oid}\n\nName: ${name}\nContact: ${contact}\n${document.getElementById("how").value}\nPaying by: ${method === "venmo" ? "Venmo" : "Zelle"}\n\n${itemsTxt}\n\nTOTAL: ${money(total)}\n\nNotes: ${document.getElementById("nt").value}`;
     document.getElementById("mail").href = `mailto:${C.orderEmail}?subject=${encodeURIComponent("Order " + oid)}&body=${encodeURIComponent(body)}`;
 
     document.getElementById("checkout").classList.add("hide");

@@ -8,7 +8,7 @@ A 3D-print shop run by two brothers, Ethan and Justin. It's a real (tiny) busine
 | File | What it does |
 |---|---|
 | `products.js` | The catalog. Copy a block to add a product. Change `price` to run a sale. |
-| `config.js` | Venmo username, Zelle contact, order email, and the cost numbers (filament, electricity, labor). |
+| `config.js` | Venmo business name, Zelle number, order email, and the cost numbers (filament, electricity, labor). |
 | `media/` | Real photos, videos and print time-lapses. List them in the product's `media: [...]` in `products.js`. |
 
 ## Pages
@@ -25,7 +25,7 @@ cost per item = filament (grams × $20/kg + 10% oops)
 ```
 
 ## Before going live
-1. Replace the three `PLACEHOLDER` values in `config.js`.
+1. Set `venmoUser` in `config.js` (and `VENMO_USER` in the script properties) once the Venmo business profile exists.
 2. Add real photos and videos (below).
 
 ## Adding photos, videos and time-lapses

@@ -10,7 +10,9 @@
  * When the boys change an order's Status to "Ready" on the Orders tab, the
  * buyer automatically gets a "your order is ready" email (and text, if they asked).
  *
- * Settings live in Project Settings → Script properties (never in this file):
+ * Settings live in Project Settings → Script properties (never in this file).
+ * Payment details: VENMO_USER (no @), ZELLE_CONTACT, ZELLE_NAME.
+ * Other settings:
  *   SHEET_ID           Google Sheet ID (the Nozzlehead print tracker)
  *   SENDER_EMAIL       hello@nozzleheadprints.com
  *   OWNER_EMAIL        where new-order alerts go
@@ -147,15 +149,38 @@ function sendReceipt_(o) {
   var rows = o.items.map(function (i) {
     return '<tr><td>' + esc_(i.qty + ' x ' + i.name) + '</td><td align="right">' + money_(i.sub) + '</td></tr>';
   }).join('');
-  var payLine = o.pay === 'Venmo'
-    ? 'Pay with <b>Venmo</b> and put <b>' + esc_(o.oid) + '</b> in the note.'
-    : 'Pay with <b>Zelle</b> in your bank app and put <b>' + esc_(o.oid) + '</b> in the memo.';
+  var payLine = payBox_(o);
   brevoEmail_(o.email, o.name, 'Nozzlehead order ' + o.oid + ' 🚀',
     wrap_('<h2>Thanks, ' + esc_(first_(o.name)) + '! 🎉</h2><p>Order <b>' + esc_(o.oid) + '</b> is in.</p>' +
       '<table width="100%" cellpadding="6" style="border-collapse:collapse;border-top:2px solid #1F2A44">' + rows +
       '<tr><td><b>Total</b></td><td align="right"><b>' + money_(o.total) + '</b></td></tr></table>' +
-      '<p>' + payLine + '</p><p>' + esc_(o.pickup || '') + '</p>' +
+      payLine + '<p>' + esc_(o.pickup || '') + '</p>' +
       '<p>We\'ll ' + (o.smsOrder ? 'text' : 'email') + ' you when it\'s ready. — Ethan &amp; Justin</p>'));
+}
+
+// Payment box in the receipt. Venmo name and Zelle number live in Script properties
+// (VENMO_USER without the @, ZELLE_CONTACT, ZELLE_NAME), so changing them needs no redeploy.
+function payBox_(o) {
+  var amt = money_(o.total), oid = esc_(o.oid), venmo = prop_('VENMO_USER'), zelle = prop_('ZELLE_CONTACT');
+  var cell = 'padding:6px 0;border-bottom:1px solid #eee';
+  var row = function (k, v) { return '<tr><td style="' + cell + ';color:#7A8194">' + k + '</td><td align="right" style="' + cell + '"><b>' + v + '</b></td></tr>'; };
+  if (o.pay === 'Venmo' && venmo) {
+    var link = 'https://venmo.com/' + encodeURIComponent(venmo) + '?txn=pay&amount=' + Number(o.total).toFixed(2) +
+      '&note=' + encodeURIComponent('Nozzlehead order ' + o.oid);
+    return '<div style="border:2px solid #008CFF;border-radius:12px;padding:14px;margin:16px 0">' +
+      '<div style="color:#008CFF;font-weight:bold;font-size:17px;margin-bottom:6px">Pay with Venmo</div>' +
+      '<table width="100%" style="border-collapse:collapse">' + row('Send to', '@' + esc_(venmo)) + row('Amount', amt) + row('Note', oid) + '</table>' +
+      '<p style="text-align:center;margin:14px 0 0"><a href="' + link + '" style="background:#008CFF;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;display:inline-block">Pay ' + amt + ' in Venmo</a></p></div>';
+  }
+  if (o.pay === 'Zelle' && zelle) {
+    var name = prop_('ZELLE_NAME');
+    return '<div style="border:2px solid #6D1ED4;border-radius:12px;padding:14px;margin:16px 0">' +
+      '<div style="color:#6D1ED4;font-weight:bold;font-size:17px;margin-bottom:6px">Pay with Zelle</div>' +
+      '<table width="100%" style="border-collapse:collapse">' + row('Send to', esc_(zelle) + (name ? '<br><span style="font-weight:normal;color:#7A8194">' + esc_(name) + '</span>' : '')) +
+      row('Amount', amt) + row('Memo', oid) + '</table>' +
+      '<p style="font-size:13px;color:#7A8194;margin:10px 0 0">Open your bank\'s app, choose Zelle, and send to the number above.</p></div>';
+  }
+  return '<p>Pay with <b>' + esc_(o.pay) + '</b> and put <b>' + oid + '</b> in the note.</p>';
 }
 
 function sendOwnerAlert_(o, itemsTxt) {

@@ -5,9 +5,10 @@ window.LB_CONFIG = {
   shopName: "Nozzlehead",
   tagline: "Cool stuff, printed by Ethan & Justin",
 
-  // ---- PAYMENT (placeholders: swap in the real ones!) ----
-  venmoUser: "Nozzlehead-PLACEHOLDER",          // Venmo username, no @
-  zelleContact: "zelle-placeholder@example.com", // Zelle email or phone
+  // ---- PAYMENT ----
+  venmoUser: "",                       // Venmo business username, no @ (blank = hide Venmo)
+  zelleContact: "(917) 562-5291",      // Zelle phone number
+  zelleName: "Harry Dohnert",          // name customers see in Zelle before they send
   orderEmail: "hello@nozzleheadprints.com",      // where order emails go
 
   // ---- ORDER SYSTEM ----

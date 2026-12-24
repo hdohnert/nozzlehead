@@ -51,18 +51,16 @@
         <p class="fine">By checking a text box, you agree to receive recurring automated text messages from Nozzlehead Prints at the mobile number above. Consent is not a condition of purchase. Msg frequency varies (marketing up to 4/month). Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="privacy.html#sms">Text Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
       </div>
 
-      <label style="margin-top:18px">How do you want to pay?</label>
-      <div class="pay">
-        <div class="paybox on" data-m="venmo" onclick="pick('venmo')"><div class="big" style="color:#008CFF">Venmo</div><small>Tap to open the Venmo app</small></div>
-        <div class="paybox" data-m="zelle" onclick="pick('zelle')"><div class="big" style="color:#6D1ED4">Zelle</div><small>Use your bank's app</small></div>
-      </div>
+      <label style="margin-top:18px">Payment method</label>
+      <div class="pay" id="paypick" role="radiogroup" aria-label="Payment method"></div>
+      <p class="fine" style="margin-top:8px">🔒 You pay in your own Venmo or bank app. We never see card or bank details.</p>
       <p style="margin-top:22px"><button class="btn" style="width:100%" onclick="placeOrder(event)">Place my order 🚀</button></p>
     </div>
 
     <div class="panel hide" id="done">
       <div style="font-size:64px;text-align:center">🎉</div>
       <h2 style="text-align:center;font-size:36px">Order <span id="oid" class="code"></span> is in!</h2>
-      <p style="text-align:center">Now finish paying so the printer can start:</p>
+      <p style="text-align:center;color:var(--muted)">One last step: send your payment.</p>
       <div id="payinfo"></div>
       <p class="notice" id="lastStep" style="margin-top:18px">📩 <b>Last step:</b> tap <b>Email our order to Nozzlehead</b> so we know what to print. Then we'll print it and text you when it's ready.</p>
       <p style="text-align:center"><a class="btn alt" id="mail" href="#">Email our order to Nozzlehead</a></p>
@@ -72,13 +70,29 @@
 
 <footer><div class="wrap"><small>Questions? Ask Ethan or Justin at the stand, or email hello@nozzleheadprints.com. <a href="privacy.html" style="color:inherit">Privacy &amp; Text Terms</a>. Small parts, so not for kids under 3.</small></div></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="products.js"></script>
 <script src="shop.js"></script>
 <script>
   const C = LB_CONFIG;
-  let method = "venmo";
-  function pick(m) { method = m; document.querySelectorAll(".paybox").forEach(b => b.classList.toggle("on", b.dataset.m === m)); }
+  const METHODS = {
+    venmo: { name: "Venmo", color: "#008CFF", to: "@" + C.venmoUser, sub: "Pay in the Venmo app", on: !!C.venmoUser },
+    zelle: { name: "Zelle", color: "#6D1ED4", to: C.zelleContact, sub: "Pay from your bank's app · no fees", on: !!C.zelleContact }
+  };
+  const live = Object.keys(METHODS).filter(k => METHODS[k].on);
+  let method = live[0];
+  document.getElementById("paypick").innerHTML = live.map(k => { const m = METHODS[k]; return `
+    <button type="button" class="paybox" data-m="${k}" role="radio" onclick="pick('${k}')" style="--brand:${m.color}">
+      <span class="radio"></span>
+      <span class="pname" style="color:${m.color}">${m.name}</span>
+      <span class="pto">${m.to}</span>
+      <small>${m.sub}</small>
+    </button>`; }).join("");
+  if (live.length === 1) document.getElementById("paypick").classList.add("one");
+  function pick(m) { method = m; document.querySelectorAll(".paybox").forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
+  pick(method);
+  function copy(t, what) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => lbToast(what + " copied ✓"), () => lbToast(t)); }
 
   function draw() {
     const lines = LBCart.lines();
@@ -109,24 +123,31 @@
     const itemsTxt = lines.map(l => `${l.qty} x ${l.p.name} (${money(l.sub)})`).join("\n");
     const note = `Nozzlehead order ${oid}`;
 
-    let pay = "";
+    const m = METHODS[method], amt = money(total);
+    const row = (label, val, copyVal, what) => `<div class="prow"><span>${label}</span><b>${val}</b>${copyVal ? `<button type="button" class="cbtn" onclick="copy('${copyVal}','${what}')">Copy</button>` : ""}</div>`;
+    let pay = `<div class="paycard" style="--brand:${m.color}">
+      <div class="phead"><span>Pay with <b>${m.name}</b></span><span class="pamt">${amt}</span></div>
+      <div class="pbody">`;
     if (method === "venmo") {
-      const link = `https://venmo.com/?txn=pay&audience=private&recipients=${encodeURIComponent(C.venmoUser)}&amount=${total.toFixed(2)}&note=${encodeURIComponent(note)}`;
-      pay = `<div class="panel" style="box-shadow:none;text-align:center">
-        <div class="big fun" style="font-size:30px;color:#008CFF">Venmo ${money(total)}</div>
-        <p>to <span class="code">@${C.venmoUser}</span><br>Write <span class="code">${oid}</span> in the note</p>
-        <a class="btn" style="background:#008CFF;box-shadow:0 5px 0 #0064b8" href="${link}" target="_blank" rel="noopener">Open Venmo</a></div>`;
+      const link = `https://venmo.com/${encodeURIComponent(C.venmoUser)}?txn=pay&amount=${total.toFixed(2)}&note=${encodeURIComponent(note)}`;
+      pay += row("Send to", "@" + C.venmoUser, "@" + C.venmoUser, "Venmo name") +
+        row("Amount", amt, total.toFixed(2), "Amount") +
+        row("Note", oid, oid, "Order number") +
+        `<a class="pbtn" href="${link}" target="_blank" rel="noopener">Open Venmo to pay ${amt}</a>
+         <div class="qrwrap"><div id="qr"></div><small>On a computer? Scan with your phone's camera.</small></div>`;
     } else {
-      pay = `<div class="panel" style="box-shadow:none;text-align:center">
-        <div class="big fun" style="font-size:30px;color:#6D1ED4">Zelle ${money(total)}</div>
-        <p>Open your bank app → Zelle → send to<br><span class="code" id="zc">${C.zelleContact}</span>
-        <button class="add" style="margin-left:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${C.zelleContact}');lbToast('Copied!')">Copy</button><br><br>
-        Write <span class="code">${oid}</span> in the memo</p></div>`;
+      const digits = C.zelleContact.replace(/\D/g, "");
+      pay += `<ol class="psteps"><li>Open your bank's app and choose <b>Zelle</b>.</li><li>Send to the number below. It should show as <b>${C.zelleName}</b>.</li><li>Put the order number in the memo.</li></ol>` +
+        row("Send to", C.zelleContact, digits, "Zelle number") +
+        row("Amount", amt, total.toFixed(2), "Amount") +
+        row("Memo", oid, oid, "Order number");
     }
+    pay += `<p class="fine" style="text-align:center;margin:14px 0 0">Your order starts printing as soon as payment arrives.</p></div></div>`;
     document.getElementById("payinfo").innerHTML = pay;
+    if (method === "venmo" && window.QRCode) new QRCode(document.getElementById("qr"), { text: `https://venmo.com/${C.venmoUser}?txn=pay&amount=${total.toFixed(2)}&note=${encodeURIComponent(note)}`, width: 132, height: 132, colorDark: "#1B1F3B" });
     document.getElementById("oid").textContent = oid;
 
-    const body = `New Nozzlehead order ${oid}\n\nName: ${name}\nContact: ${contact}\n${document.getElementById("how").value}\nPaying by: ${method === "venmo" ? "Venmo" : "Zelle"}\n\n${itemsTxt}\n\nTOTAL: ${money(total)}\n\nNotes: ${document.getElementById("nt").value}`;
+    const body = `New Nozzlehead order ${oid}\n\nName: ${name}\nContact: ${contact}\n${document.getElementById("how").value}\nPaying by: ${m.name}\n\n${itemsTxt}\n\nTOTAL: ${money(total)}\n\nNotes: ${document.getElementById("nt").value}`;
     document.getElementById("mail").href = `mailto:${C.orderEmail}?subject=${encodeURIComponent("Order " + oid)}&body=${encodeURIComponent(body)}`;
 
     // Send the order to our order system (emails the receipt, texts if asked, logs the sale)
@@ -134,7 +155,7 @@
       const order = { oid, name, email, phone, smsOrder, smsMkt, emailMkt,
         hp: document.getElementById("hp").value,
         pickup: document.getElementById("how").value, notes: document.getElementById("nt").value,
-        pay: method === "venmo" ? "Venmo" : "Zelle", total,
+        pay: m.name, total,
         items: lines.map(l => ({ name: l.p.name, qty: l.qty, price: l.p.price, sub: l.sub })) };
       fetch(C.orderEndpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(order) }).catch(() => {});
       document.getElementById("lastStep").innerHTML = `📩 We just emailed your receipt to <b>${email.replace(/</g, "&lt;")}</b>. We'll ${smsOrder ? "text" : "email"} you when it's ready!`;

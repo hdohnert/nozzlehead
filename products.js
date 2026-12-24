@@ -85,5 +85,5 @@ window.LB_PRODUCTS = [
   { id:"bounce-hammer", name:"Bounce Hammer", category:"Fidgets", emoji:"🔨", color:"#FFE9B8", hot:true,
     price:8, grams:30, hours:2.0, handsOnMin:6,
     blurb:"Bonk! A springy hammer that bounces right back. Super satisfying to click.",
-    media:[], designer:"Jasa Designs", url:"https://makerworld.com/models/3763052" }
+    media:[] }
 ];

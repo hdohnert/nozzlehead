@@ -119,7 +119,7 @@
         <h2 style="font-size:34px">${p.emoji} ${p.name}</h2>
         <p style="font-size:17px">${p.blurb}</p>
         ${m.length ? "" : `<p class="notice">📸 Real photos coming soon. We're printing it right now!</p>`}
-        <p class="meta" style="color:var(--muted)">⏱️ ${p.hours < 1 ? Math.round(p.hours * 60) + " min" : p.hours + " hr"} to print · Design by ${p.designer} on MakerWorld</p>
+        <p class="meta" style="color:var(--muted)">⏱️ ${p.hours < 1 ? Math.round(p.hours * 60) + " min" : p.hours + " hr"} to print${p.designer ? ` · Design by ${p.designer} on MakerWorld` : ""}</p>
         <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="price">${money(p.price)}</span>
           <button class="add" onclick="addIt('${p.id}', event)">Add to cart +</button></div>
       </div></div>`;

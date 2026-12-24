@@ -13,7 +13,7 @@ window.LB_CONFIG = {
   // ---- ORDER SYSTEM ----
   // Web app URL of the Google Apps Script in /apps-script. While it's blank,
   // checkout falls back to the "email us your order" button.
-  orderEndpoint: "",
+  orderEndpoint: "https://script.google.com/macros/s/AKfycbxx5J7z0EfhH1P_xW44gYq3lM1c4LVrOLC9IMG6iqQIzdwfKCM3SnNurrvQLgnXucU/exec",
 
   // ---- COST ASSUMPTIONS (used by the dashboard + profit math) ----
   filamentPerKg: 20.00,     // $ per kilogram of filament

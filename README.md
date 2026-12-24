@@ -2,7 +2,7 @@
 
 A 3D-print shop run by two brothers, Ethan and Justin. It's a real (tiny) business, built to learn how businesses work.
 
-**Live site:** https://hdohnert.github.io/nozzlehead/
+**Live site:** https://nozzleheadprints.com
 
 ## Files you'll change
 | File | What it does |

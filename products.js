@@ -80,5 +80,10 @@ window.LB_PRODUCTS = [
   { id:"snowman", name:"Snowman Ornament", category:"Holiday", emoji:"☃️", color:"#E3F1FF",
     price:4, grams:15, hours:1.2, handsOnMin:5,
     blurb:"Merry Christmas snowman for the tree. Limited time!",
-    media:[], designer:"ELKOLONO", url:"https://makerworld.com/en/models/2111376-snowman-christmas-ball" }
+    media:[], designer:"ELKOLONO", url:"https://makerworld.com/en/models/2111376-snowman-christmas-ball" },
+
+  { id:"bounce-hammer", name:"Bounce Hammer", category:"Fidgets", emoji:"🔨", color:"#FFE9B8", hot:true,
+    price:8, grams:30, hours:2.0, handsOnMin:6,
+    blurb:"Bonk! A springy hammer that bounces right back. Super satisfying to click.",
+    media:[], designer:"Jasa Designs", url:"https://makerworld.com/models/3763052" }
 ];

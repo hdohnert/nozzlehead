@@ -1,6 +1,7 @@
 // ============================================================
 //  THE NOZZLEHEAD CATALOG
 //  To add a product: copy one block, change the details, save.
+//  Add new products at the END of the list: the shop shows newest first.
 //  grams / hours come from the MakerWorld print profile.
 //  handsOnMin = OUR work time per item (start print, clean, check, bag).
 //

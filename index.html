@@ -74,7 +74,7 @@
   function render() {
     document.getElementById("filters").innerHTML = cats.map(c =>
       `<button class="${c === current ? "on" : ""}" onclick="filterTo('${c}')">${c}</button>`).join("");
-    document.getElementById("grid").innerHTML = LB_PRODUCTS
+    document.getElementById("grid").innerHTML = [...LB_PRODUCTS].reverse()   // newest (last added in products.js) first
       .filter(p => current === "All" || p.category === current)
       .map(p => { const m = lbMedia(p), photo = m.find(x => x.type === "photo"), vids = m.filter(x => x.type !== "photo");
         return `

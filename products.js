@@ -2,6 +2,7 @@
 //  THE NOZZLEHEAD CATALOG
 //  To add a product: copy one block, change the details, save.
 //  Add new products at the END of the list: the shop shows newest first.
+//  featured:true pins a product to the top of the shop (in list order).
 //  grams / hours come from the MakerWorld print profile.
 //  handsOnMin = OUR work time per item (start print, clean, check, bag).
 //
@@ -18,17 +19,17 @@
 //  No media yet? Leave media:[] and the emoji shows instead.
 // ============================================================
 window.LB_PRODUCTS = [
-  { id:"flexi-rex", name:"Flexi Rex", category:"Fidgets", emoji:"🦖", color:"#C8F2D9", hot:true,
+  { id:"flexi-rex", featured:true, name:"Flexi Rex", category:"Fidgets", emoji:"🦖", color:"#C8F2D9", hot:true,
     price:5, grams:14, hours:1.0, handsOnMin:5,
     blurb:"Wiggly T-rex with extra-strong links. Balances on its tail!",
     media:[], designer:"doctor.lex", url:"https://makerworld.com/en/models/103585-flexi-rex-with-stronger-links" },
 
-  { id:"flexi-dragon", name:"Flexi Dragon", category:"Fidgets", emoji:"🐉", color:"#FFD9C7", hot:true,
+  { id:"flexi-dragon", featured:true, name:"Flexi Dragon", category:"Fidgets", emoji:"🐉", color:"#FFD9C7", hot:true,
     price:12, grams:40, hours:3.3, handsOnMin:8,
     blurb:"The legend. Every joint moves. Pick your color combo.",
     media:[], designer:"D3Craft", url:"https://makerworld.com/en/models/2207601-flexi-dragon" },
 
-  { id:"axolotl", name:"Crystal Axolotl", category:"Fidgets", emoji:"🦎", color:"#FFD6EC", hot:true,
+  { id:"axolotl", featured:true, name:"Crystal Axolotl", category:"Fidgets", emoji:"🦎", color:"#FFD6EC", hot:true,
     price:8, grams:25, hours:2.0, handsOnMin:6,
     blurb:"Flexy, sparkly, multi-color axolotl. Way too cute.",
     media:[], designer:"Creonic Lab", url:"https://makerworld.com/models/2296638" },

@@ -45,3 +45,13 @@ cost per item = filament (grams × $20/kg + 10% oops)
 - Keep videos under 25 MB. The Bambu app can export time-lapses from the printer camera. For bigger videos, upload them to YouTube and use `{ type:"youtube", id:"VIDEO_ID", label:"time-lapse" }`.
 
 Designs come from creators on MakerWorld, credited in `products.js`.
+
+## Order emails & texts
+
+- `apps-script/Code.gs` is the order system (a Google Apps Script web app). Checkout POSTs each order to it;
+  it logs the order on the **Orders** tab of the Nozzlehead Google Sheet, emails a receipt through **Brevo**,
+  texts through **Twilio** (only if the buyer opted in), and adds opted-in buyers to the marketing lists.
+- Change an order's **Status** to **Ready** on the Orders tab and the buyer is told automatically.
+- Marketing emails: send from Brevo to the marketing list. Marketing texts: run `textBlast("message")` in Apps Script (max ~4/month).
+- Keys live in Apps Script → Project Settings → Script properties, never in this repo.
+- Paste the web app URL into `orderEndpoint` in `config.js` to switch it on.

@@ -8,7 +8,12 @@ window.LB_CONFIG = {
   // ---- PAYMENT (placeholders: swap in the real ones!) ----
   venmoUser: "Nozzlehead-PLACEHOLDER",          // Venmo username, no @
   zelleContact: "zelle-placeholder@example.com", // Zelle email or phone
-  orderEmail: "orders-placeholder@example.com",  // where order emails go
+  orderEmail: "hello@nozzleheadprints.com",      // where order emails go
+
+  // ---- ORDER SYSTEM ----
+  // Web app URL of the Google Apps Script in /apps-script. While it's blank,
+  // checkout falls back to the "email us your order" button.
+  orderEndpoint: "",
 
   // ---- COST ASSUMPTIONS (used by the dashboard + profit math) ----
   filamentPerKg: 20.00,     // $ per kilogram of filament

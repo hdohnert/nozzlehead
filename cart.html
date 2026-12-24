@@ -31,14 +31,25 @@
 
     <div class="panel" id="checkout">
       <h2 style="font-size:32px">Checkout</h2>
-      <label for="nm">Your name (a grown-up's name is great)</label>
-      <input id="nm" placeholder="First and last name">
-      <label for="ct">Phone or email, so we can tell you when it's ready</label>
-      <input id="ct" placeholder="555-123-4567 or you@email.com">
+      <p class="notice" style="margin:4px 0 8px">👋 Under 13? Please have a parent fill this part in.</p>
+      <label for="nm">Name</label>
+      <input id="nm" placeholder="First and last name" autocomplete="name">
+      <label for="em">Email, for your receipt</label>
+      <input id="em" type="email" placeholder="you@email.com" autocomplete="email">
+      <label for="ph">Mobile number (optional)</label>
+      <input id="ph" type="tel" placeholder="914-555-1234" autocomplete="tel">
+      <input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <label for="how">Pickup or drop-off?</label>
       <select id="how"><option>Pickup at the Nozzlehead stand</option><option>Local drop-off (we'll text to set it up)</option></select>
       <label for="nt">Order notes: names, colors, team numbers</label>
       <textarea id="nt" rows="3" placeholder="Name keychain: 'MAYA' in purple + white. Dragon: orange & yellow"></textarea>
+
+      <div class="optins">
+        <label class="chk"><input type="checkbox" id="smsOrder"> <span>Text me order updates (confirmation and when it's ready).</span></label>
+        <label class="chk"><input type="checkbox" id="emailMkt"> <span>Email me about new prints, sales and stand dates.</span></label>
+        <label class="chk"><input type="checkbox" id="smsMkt"> <span>Text me about new prints, sales and stand dates.</span></label>
+        <p class="fine">By checking a text box, you agree to receive recurring automated text messages from Nozzlehead Prints at the mobile number above. Consent is not a condition of purchase. Msg frequency varies (marketing up to 4/month). Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="privacy.html#sms">Text Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      </div>
 
       <label style="margin-top:18px">How do you want to pay?</label>
       <div class="pay">
@@ -53,13 +64,13 @@
       <h2 style="text-align:center;font-size:36px">Order <span id="oid" class="code"></span> is in!</h2>
       <p style="text-align:center">Now finish paying so the printer can start:</p>
       <div id="payinfo"></div>
-      <p class="notice" style="margin-top:18px">📩 <b>Last step:</b> tap <b>Email our order to Nozzlehead</b> so we know what to print. Then we'll print it and text you when it's ready.</p>
+      <p class="notice" id="lastStep" style="margin-top:18px">📩 <b>Last step:</b> tap <b>Email our order to Nozzlehead</b> so we know what to print. Then we'll print it and text you when it's ready.</p>
       <p style="text-align:center"><a class="btn alt" id="mail" href="#">Email our order to Nozzlehead</a></p>
     </div>
   </div>
 </div>
 
-<footer><div class="wrap"><small>Questions? Ask Ethan or Justin at the stand. Small parts, so not for kids under 3.</small></div></footer>
+<footer><div class="wrap"><small>Questions? Ask Ethan or Justin at the stand, or email hello@nozzleheadprints.com. <a href="privacy.html" style="color:inherit">Privacy &amp; Text Terms</a>. Small parts, so not for kids under 3.</small></div></footer>
 
 <script src="config.js"></script>
 <script src="products.js"></script>
@@ -85,8 +96,14 @@
 
   function placeOrder(e) {
     const name = document.getElementById("nm").value.trim();
-    const contact = document.getElementById("ct").value.trim();
-    if (!name || !contact) { lbToast("Please add your name and phone/email 🙏"); return; }
+    const email = document.getElementById("em").value.trim();
+    const phone = document.getElementById("ph").value.trim();
+    const smsOrder = document.getElementById("smsOrder").checked;
+    const smsMkt = document.getElementById("smsMkt").checked;
+    const emailMkt = document.getElementById("emailMkt").checked;
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { lbToast("Please add your name and email 🙏"); return; }
+    if ((smsOrder || smsMkt) && phone.replace(/\D/g, "").length < 10) { lbToast("Add your mobile number for texts 📱"); return; }
+    const contact = phone ? `${email} / ${phone}` : email;
     const lines = LBCart.lines(), total = LBCart.total();
     const oid = "NH-" + Math.floor(1000 + Math.random() * 9000);
     const itemsTxt = lines.map(l => `${l.qty} x ${l.p.name} (${money(l.sub)})`).join("\n");
@@ -111,6 +128,18 @@
 
     const body = `New Nozzlehead order ${oid}\n\nName: ${name}\nContact: ${contact}\n${document.getElementById("how").value}\nPaying by: ${method === "venmo" ? "Venmo" : "Zelle"}\n\n${itemsTxt}\n\nTOTAL: ${money(total)}\n\nNotes: ${document.getElementById("nt").value}`;
     document.getElementById("mail").href = `mailto:${C.orderEmail}?subject=${encodeURIComponent("Order " + oid)}&body=${encodeURIComponent(body)}`;
+
+    // Send the order to our order system (emails the receipt, texts if asked, logs the sale)
+    if (C.orderEndpoint) {
+      const order = { oid, name, email, phone, smsOrder, smsMkt, emailMkt,
+        hp: document.getElementById("hp").value,
+        pickup: document.getElementById("how").value, notes: document.getElementById("nt").value,
+        pay: method === "venmo" ? "Venmo" : "Zelle", total,
+        items: lines.map(l => ({ name: l.p.name, qty: l.qty, price: l.p.price, sub: l.sub })) };
+      fetch(C.orderEndpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(order) }).catch(() => {});
+      document.getElementById("lastStep").innerHTML = `📩 We just emailed your receipt to <b>${email.replace(/</g, "&lt;")}</b>. We'll ${smsOrder ? "text" : "email"} you when it's ready!`;
+      document.getElementById("mail").classList.add("hide");
+    }
 
     document.getElementById("checkout").classList.add("hide");
     document.getElementById("lines").parentElement.classList.add("hide");

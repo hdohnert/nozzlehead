@@ -12,6 +12,7 @@
  *
  * Settings live in Project Settings → Script properties (never in this file).
  * Payment details: VENMO_USER (no @), ZELLE_CONTACT, ZELLE_NAME.
+ * Time clock PINs: PIN_ETHAN, PIN_JUSTIN, PIN_DAD (4–6 digits each).
  * Other settings:
  *   SHEET_ID           Google Sheet ID (the Nozzlehead print tracker)
  *   SENDER_EMAIL       hello@nozzleheadprints.com
@@ -35,6 +36,7 @@ function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k
 function doPost(e) {
   var o;
   try { o = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false }); }
+  if (o.action === 'clock') return out_(clock_(o));          // time clock (clock.html)
   if (o.hp) return out_({ ok: true });                       // bot filled the hidden field
   if (!o.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email || '')) return out_({ ok: false });
   if (!rateOk_(String(o.email).toLowerCase())) return out_({ ok: false, error: 'slow down' });
@@ -234,6 +236,67 @@ function sms_(to, body) {
   var json = {}; try { json = JSON.parse(res.getContentText()); } catch (e) {}
   if (res.getResponseCode() >= 300) Logger.log('Twilio ' + res.getResponseCode() + ' ' + res.getContentText());
   return json;
+}
+
+// ------------------------------------------------------------- time clock
+// clock.html posts {action:'clock', op, who, pin, job, notes, minutes}.
+// Open shifts live on the "Time clock" tab; finished shifts go to "Boys' hours".
+var CLOCK_TAB = 'Time clock', HOURS_TAB = "Boys' hours", HOURS_FIRST_ROW = 9;
+var CLOCK_PEOPLE = ['Ethan', 'Justin', 'Dad'];
+var CLOCK_JOBS = ['Set up a print', 'Take off & clean up', 'Pack & label', 'Sell (stand / fair)',
+  'Photos & website', 'Plan & design', 'Other'];
+
+function clock_(o) {
+  var tz = 'America/New_York';
+  var sh = tab_(CLOCK_TAB, ['Who', 'Clocked in', 'Job']);
+  if (o.op === 'status') return { ok: true, people: CLOCK_PEOPLE, jobs: CLOCK_JOBS, open: openShifts_(sh) };
+
+  var who = CLOCK_PEOPLE.indexOf(o.who) >= 0 ? o.who : null;
+  if (!who) return { ok: false, error: 'Pick a name.' };
+  var cache = CacheService.getScriptCache(), key = 'pin_' + who;
+  var tries = Number(cache.get(key) || 0);
+  if (tries >= 5) return { ok: false, error: 'Too many wrong PINs. Wait 10 minutes.' };
+  var pin = prop_('PIN_' + who.toUpperCase());
+  if (!pin) return { ok: false, error: 'No PIN set for ' + who + ' yet. Ask Dad.' };
+  if (String(o.pin || '') !== String(pin)) { cache.put(key, String(tries + 1), 600); return { ok: false, error: 'Wrong PIN.' }; }
+  cache.remove(key);
+  if (o.op === 'check') return { ok: true, open: openShifts_(sh) };
+
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var rows = sh.getDataRange().getValues(), row = -1;
+    for (var i = 1; i < rows.length; i++) if (rows[i][0] === who) { row = i + 1; break; }
+
+    if (o.op === 'in') {
+      if (row > 0) return { ok: false, error: who + ' is already clocked in.' };
+      var job = CLOCK_JOBS.indexOf(o.job) >= 0 ? o.job : 'Other';
+      sh.appendRow([who, new Date(), job]);
+      return { ok: true, open: openShifts_(sh) };
+    }
+    if (row < 0) return { ok: false, error: who + ' is not clocked in.' };
+    if (o.op === 'cancel') { sh.deleteRow(row); return { ok: true, open: openShifts_(sh) }; }
+    if (o.op === 'out') {
+      var start = new Date(rows[row - 1][1]), end = new Date();
+      var mins = Math.max(1, Math.round((end - start) / 60000));
+      if (o.minutes) mins = Math.max(1, Math.min(720, Math.round(Number(o.minutes) || mins)));  // fixed a forgotten clock-out
+      var note = 'Clock ' + Utilities.formatDate(start, tz, 'h:mm a') + '–' + Utilities.formatDate(end, tz, 'h:mm a') +
+        (o.notes ? ' · ' + String(o.notes).slice(0, 200) : '');
+      var hs = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(HOURS_TAB);
+      var colA = hs.getRange(HOURS_FIRST_ROW, 1, hs.getMaxRows() - HOURS_FIRST_ROW + 1, 1).getValues(), r = -1;
+      for (var j = 0; j < colA.length; j++) if (colA[j][0] === '') { r = HOURS_FIRST_ROW + j; break; }
+      if (r < 0) { hs.insertRowAfter(hs.getMaxRows()); r = hs.getMaxRows(); }
+      var day = new Date(Utilities.formatDate(start, tz, 'yyyy/MM/dd'));
+      hs.getRange(r, 1, 1, 4).setValues([[day, who, rows[row - 1][2], mins]]);
+      hs.getRange(r, 7).setValue(note);
+      sh.deleteRow(row);
+      return { ok: true, minutes: mins, open: openShifts_(sh) };
+    }
+    return { ok: false, error: 'Unknown action.' };
+  } finally { lock.releaseLock(); }
+}
+function openShifts_(sh) {
+  return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0]; })
+    .map(function (r) { return { who: r[0], since: new Date(r[1]).toISOString(), job: r[2] }; });
 }
 
 // ------------------------------------------------------------- helpers

@@ -6,212 +6,376 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Time Clock">
-<meta name="theme-color" content="#1B1F3B">
+<meta name="theme-color" content="#0B0E1F">
 <title>Time Clock · Nozzlehead</title>
 <link rel="icon" href="images/logo.svg">
 <link rel="apple-touch-icon" href="images/clock-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Chakra+Petch:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-  body{background:var(--paper)}
-  .tc{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-  .now{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:44px;line-height:1;text-align:center;margin:6px 0 2px}
-  .today{text-align:center;color:var(--muted);margin:0 0 18px}
-  .card{background:#fff;border:3px solid var(--navy);border-radius:20px;box-shadow:5px 5px 0 var(--navy);padding:18px;margin-bottom:18px}
-  .card h2{margin:0 0 12px;font-size:20px}
+  :root{
+    --bg:#0B0E1F; --panel:#14183A; --panel2:#1B2050; --line:#2A3170; --ink:#EEF1FF; --muted:#8C93C7;
+    --orange:#FF6B2C; --yellow:#FFD23F; --mint:#7CE0C3; --blue:#4D8BFF; --red:#FF4D5E;
+    --c:var(--orange);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -10%, #23296B 0%, transparent 60%),
+      linear-gradient(var(--bg),var(--bg));
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  /* print-bed grid */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);
+    background-size:28px 28px;mask-image:linear-gradient(#000 0%,transparent 85%)}
+  .app{position:relative;max-width:520px;margin:0 auto;padding:18px 16px 40px}
+
+  header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  header img{width:38px;height:38px}
+  header b{font-family:'Baloo 2';font-size:22px;letter-spacing:.3px}
+  header .tag{margin-left:auto;font-family:'Chakra Petch';font-size:12px;letter-spacing:2px;color:var(--mint);
+    border:1px solid #7CE0C355;padding:4px 10px;border-radius:999px;display:flex;gap:6px;align-items:center}
+  .live{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* big clock */
+  .clock{text-align:center;margin:14px 0 4px}
+  .clock .t{font-family:'Chakra Petch';font-weight:700;font-size:64px;line-height:1;letter-spacing:2px;
+    background:linear-gradient(180deg,#fff,#C9CFFF);-webkit-background-clip:text;color:transparent;
+    text-shadow:0 0 28px #4D8BFF33}
+  .clock .t small{font-size:24px;letter-spacing:1px;margin-left:6px}
+  .clock .d{color:var(--muted);font-weight:700;margin-top:6px}
+  /* filament line */
+  .filament{height:4px;border-radius:4px;margin:16px auto 22px;width:70%;
+    background:linear-gradient(90deg,var(--orange),var(--yellow),var(--mint),var(--blue),var(--orange));
+    background-size:300% 100%;animation:flow 6s linear infinite;box-shadow:0 0 14px #FF6B2C66}
+  @keyframes flow{to{background-position:300% 0}}
+
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;
+    padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #00000055}
+  .label{font-family:'Chakra Petch';font-size:12px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .hide{display:none!important}
+  .back{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;letter-spacing:1px;cursor:pointer;padding:4px}
+
+  /* player cards */
   .people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .person{font:inherit;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px;cursor:pointer;text-align:center}
-  .person b{display:block;font-family:'Baloo 2',system-ui,sans-serif;font-size:22px}
-  .person small{color:var(--muted);font-weight:700}
-  .person.in{border-color:#1E9E6A;background:#EAF8F1}
-  .person.in small{color:#1E9E6A}
-  .pin{display:flex;justify-content:center;gap:10px;margin:6px 0 14px}
-  .pin span{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}
-  .pin span.f{background:var(--navy)}
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .pad button{font:inherit;font-size:26px;font-weight:800;padding:14px 0;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
-  .pad button:active{background:var(--paper)}
-  .jobs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-  .job{font:inherit;font-weight:700;padding:12px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
-  .job.on{border-color:var(--orange);background:#FFF1E8}
-  .big{display:block;width:100%;font:inherit;font-size:20px;font-weight:800;border:0;border-radius:14px;padding:16px;color:#fff;cursor:pointer}
-  .big.go{background:#1E9E6A;box-shadow:0 5px 0 #157450}
-  .big.stop{background:#D6452F;box-shadow:0 5px 0 #A3301F}
-  .big:disabled{opacity:.5}
-  .link{background:none;border:0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer;padding:8px 0}
-  .timer{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:48px;text-align:center;line-height:1.1}
-  .sub{text-align:center;color:var(--muted);margin:2px 0 14px}
-  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-  .row:last-child{border-bottom:0}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#1E9E6A;margin-right:8px}
-  .err{color:#D6452F;font-weight:800;text-align:center;min-height:1.4em;margin:4px 0}
-  .back{float:right;font-size:14px}
+  .p{position:relative;font:inherit;color:var(--ink);background:#0F1330;border:1px solid var(--line);border-radius:18px;
+    padding:16px 6px 12px;cursor:pointer;text-align:center;transition:transform .12s,border-color .2s}
+  .p:active{transform:scale(.96)}
+  .av{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+    font-family:'Baloo 2';font-weight:800;font-size:28px;color:#0B0E1F;background:var(--c);position:relative}
+  .p.in{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+  .p.in .av::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c);animation:ping 1.8s infinite}
+  @keyframes ping{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+  .p b{display:block;font-family:'Baloo 2';font-size:20px;line-height:1.1}
+  .p small{display:block;font-family:'Chakra Petch';font-size:12px;letter-spacing:1px;color:var(--muted);margin-top:2px}
+  .p.in small{color:var(--c)}
+
+  /* PIN */
+  .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .who .av{width:44px;height:44px;font-size:22px;margin:0}
+  .who h2{margin:0;font-family:'Baloo 2';font-size:24px}
+  .dots{display:flex;justify-content:center;gap:14px;margin:18px 0 8px}
+  .dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);transition:.15s}
+  .dots span.f{background:var(--c);border-color:var(--c);box-shadow:0 0 12px var(--c)}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+  .msg{text-align:center;min-height:22px;font-weight:800;color:var(--red);margin:4px 0 10px}
+  .msg.ok{color:var(--muted)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:0 auto}
+  .pad button{aspect-ratio:1.25;font-family:'Chakra Petch';font-size:28px;font-weight:700;color:var(--ink);
+    background:#0F1330;border:1px solid var(--line);border-radius:18px;cursor:pointer;transition:transform .08s,background .15s}
+  .pad button:active{transform:scale(.93);background:var(--panel2)}
+  .pad .ok{background:var(--c);color:#0B0E1F;border-color:transparent}
+  .pad .del{font-size:22px;color:var(--muted)}
+
+  /* jobs */
+  .jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+  .job{font:inherit;font-weight:800;color:var(--ink);background:#0F1330;border:1px solid var(--line);border-radius:14px;
+    padding:14px 10px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center}
+  .job i{font-style:normal;font-size:20px}
+  .job.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#0F1330)}
+  .go{display:block;width:100%;font-family:'Baloo 2';font-weight:800;font-size:22px;border:0;border-radius:16px;padding:16px;
+    cursor:pointer;color:#0B0E1F;transition:transform .1s,opacity .2s}
+  .go:active{transform:translateY(3px)}
+  .go:disabled{opacity:.35}
+  .go.start{background:linear-gradient(135deg,#7CE0C3,#3BCB8F);box-shadow:0 6px 0 #1E8A5E,0 0 30px #3BCB8F44}
+  .go.stop{background:linear-gradient(135deg,#FF8A65,#FF4D5E);box-shadow:0 6px 0 #B22A37,0 0 30px #FF4D5E44}
+
+  /* running timer ring */
+  .ring{position:relative;width:220px;height:220px;margin:6px auto 10px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .bg{stroke:#0F1330;stroke-width:14;fill:none}
+  .ring .fg{stroke:var(--c);stroke-width:14;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--c));transition:stroke-dashoffset 1s linear}
+  .ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .big{font-family:'Chakra Petch';font-weight:700;font-size:44px;line-height:1}
+  .ring .sm{font-size:13px;color:var(--muted);font-weight:800;margin-top:6px}
+  .earn{font-family:'Chakra Petch';font-weight:700;color:var(--yellow);font-size:18px;margin-top:4px}
+  input{width:100%;font:inherit;color:var(--ink);background:#0F1330;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 10px}
+  input::placeholder{color:#5C639A}
+  .lbl{font-size:13px;color:var(--muted);font-weight:800}
+  .links{text-align:center;margin-top:12px}
+  .links button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+
+  /* scoreboard */
+  .board .row{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .board .row:first-of-type{border-top:0}
+  .board .av{width:32px;height:32px;font-size:16px;margin:0}
+  .board .n{font-weight:800}
+  .board .n small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+  .board .v{font-family:'Chakra Petch';font-weight:700;text-align:right;min-width:62px}
+  .board .v small{display:block;color:var(--muted);font-family:Nunito;font-size:11px;font-weight:800;letter-spacing:.5px}
+  .money{color:var(--yellow)}
+  .on-tag{color:var(--c);font-family:'Chakra Petch';font-size:11px;letter-spacing:1px}
+
+  /* done screen */
+  .done{text-align:center;padding:10px 0}
+  .done .emoji{font-size:64px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
+  .done h2{font-family:'Baloo 2';font-size:30px;margin:6px 0 2px}
+  .done .stat{font-family:'Chakra Petch';font-size:40px;font-weight:700;margin:8px 0}
+  .done p{color:var(--muted);font-weight:700;margin:0 0 16px}
+
+  .foot{text-align:center;color:#5C639A;font-size:12px;margin-top:8px}
+  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .offline{background:#FF4D5E22;border:1px solid #FF4D5E66;color:#FFB3BA;border-radius:12px;padding:10px;text-align:center;font-weight:800;margin-bottom:14px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <img src="images/logo.svg" alt="">
-  <a class="brand" href="index.html">Nozzlehead</a>
-  <nav><span style="color:#fff;font-weight:800">⏱️ Time Clock</span></nav>
-</div></header>
+<canvas id="fx"></canvas>
+<div class="app">
+  <header>
+    <img src="images/logo.svg" alt="">
+    <b>Nozzlehead</b>
+    <span class="tag"><span class="live"></span>TIME CLOCK</span>
+  </header>
 
-<div class="tc">
-  <div class="now" id="now">--:--</div>
-  <p class="today" id="today"></p>
+  <div class="clock"><div class="t" id="now">--:--</div><div class="d" id="today"></div></div>
+  <div class="filament"></div>
+  <div class="offline hide" id="offline">Can't reach the clock. Check the Wi-Fi.</div>
 
   <!-- 1. who -->
-  <section class="card" id="sWho">
-    <h2>Who's working?</h2>
+  <section class="panel" id="sWho">
+    <p class="label">Tap your name</p>
     <div class="people" id="people"></div>
   </section>
 
   <!-- 2. PIN -->
-  <section class="card hide" id="sPin">
-    <h2><span id="pinWho"></span>, enter your PIN <button class="link back" onclick="home()">Back</button></h2>
-    <div class="pin" id="dots"></div>
-    <div class="err" id="pinErr"></div>
+  <section class="panel hide" id="sPin">
+    <p class="label"><span>Enter PIN</span><button class="back" onclick="home()">✕ CANCEL</button></p>
+    <div class="who" id="pinWho"></div>
+    <div class="dots" id="dots"></div>
+    <div class="msg" id="pinMsg"></div>
     <div class="pad" id="pad"></div>
   </section>
 
   <!-- 3a. clock in -->
-  <section class="card hide" id="sIn">
-    <h2>What are you working on? <button class="link back" onclick="home()">Back</button></h2>
+  <section class="panel hide" id="sIn">
+    <p class="label"><span>What are you working on?</span><button class="back" onclick="home()">✕ CANCEL</button></p>
     <div class="jobs" id="jobs"></div>
-    <button class="big go" id="inBtn" onclick="clockIn()">Clock in</button>
-    <div class="err" id="inErr"></div>
+    <button class="go start" id="inBtn" onclick="clockIn()" disabled>▶ CLOCK IN</button>
+    <div class="msg" id="inMsg"></div>
   </section>
 
   <!-- 3b. clock out -->
-  <section class="card hide" id="sOut">
-    <h2><span id="outWho"></span> is on the clock <button class="link back" onclick="home()">Back</button></h2>
-    <div class="timer" id="timer">0:00</div>
-    <p class="sub" id="outSub"></p>
-    <label for="notes">What did you get done? (optional)</label>
-    <input id="notes" maxlength="200" placeholder="Printed 3 dragons and packed 2 orders">
+  <section class="panel hide" id="sOut">
+    <p class="label"><span id="outLabel">On the clock</span><button class="back" onclick="home()">✕ CLOSE</button></p>
+    <div class="ring">
+      <svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="arc" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="603.2"/></svg>
+      <div class="in"><div><div class="big" id="timer">0:00</div><div class="sm" id="outJob"></div><div class="earn" id="earn"></div></div></div>
+    </div>
+    <span class="lbl">What did you get done? (optional)</span>
+    <input id="notes" maxlength="200" placeholder="Printed 3 dragons, packed 2 orders">
     <div id="fixBox" class="hide">
-      <label for="fixMin">Forgot to clock out? Enter the real minutes worked</label>
+      <span class="lbl">Forgot to clock out? Real minutes worked:</span>
       <input id="fixMin" type="number" min="1" max="720" inputmode="numeric" placeholder="e.g. 45">
     </div>
-    <p style="margin:16px 0 0"><button class="big stop" id="outBtn" onclick="clockOut()">Clock out</button></p>
-    <div class="err" id="outErr"></div>
-    <p style="text-align:center;margin:6px 0 0">
-      <button class="link" onclick="document.getElementById('fixBox').classList.toggle('hide')">Fix the time</button> ·
-      <button class="link" onclick="cancelShift()">Clocked in by mistake</button>
-    </p>
+    <button class="go stop" id="outBtn" onclick="clockOut()">■ CLOCK OUT</button>
+    <div class="msg" id="outMsg"></div>
+    <div class="links"><button onclick="toggleFix()">Fix the time</button> · <button onclick="cancelShift()">Clocked in by mistake</button></div>
   </section>
 
-  <section class="card" id="sOn">
-    <h2>On the clock now</h2>
-    <div id="onList"><p class="sub" style="margin:0">Loading…</p></div>
+  <!-- 4. done -->
+  <section class="panel hide" id="sDone">
+    <div class="done"><div class="emoji" id="doneEmoji">🎉</div><h2 id="doneTitle"></h2><div class="stat" id="doneStat"></div><p id="doneSub"></p>
+      <button class="go start" onclick="home()">DONE</button></div>
   </section>
 
-  <p class="fine" style="text-align:center">Hours go to the Boys' hours tab of the Nozzlehead print tracker.</p>
+  <!-- scoreboard -->
+  <section class="panel board" id="sBoard">
+    <p class="label"><span>Scoreboard</span><span>Today · This week</span></p>
+    <div id="board"></div>
+  </section>
+
+  <p class="foot">Hours save to the Boys' hours tab in the Nozzlehead print tracker.</p>
 </div>
-
-<div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
 <script>
   const API = LB_CONFIG.orderEndpoint;
-  const DEFAULT_PEOPLE = ["Ethan", "Justin", "Dad"];
-  const DEFAULT_JOBS = ["Set up a print", "Take off & clean up", "Pack & label", "Sell (stand / fair)", "Photos & website", "Plan & design", "Other"];
-  let people = DEFAULT_PEOPLE, jobs = DEFAULT_JOBS, open = [], who = null, pin = "", job = null, busy = false;
+  const COLORS = { Ethan: "#4D8BFF", Justin: "#FF4D5E", Dad: "#FFB020" };
+  const JOB_ICONS = { "Set up a print": "🖨️", "Take off & clean up": "🧽", "Pack & label": "📦", "Sell (stand / fair)": "🛍️", "Photos & website": "📸", "Plan & design": "✏️", "Other": "⭐" };
+  let people = ["Ethan", "Justin", "Dad"], jobs = Object.keys(JOB_ICONS), open = [], stats = null;
+  let who = null, pin = "", job = null, busy = false;
   const $ = id => document.getElementById(id);
+  const col = p => COLORS[p] || "#FF6B2C";
+  const avatar = p => `<div class="av" style="--c:${col(p)}">${p[0]}</div>`;
+  const shiftOf = p => open.find(s => s.who === p);
+  const hm = mins => { mins = Math.max(0, Math.round(mins)); return mins < 60 ? mins + "m" : Math.floor(mins / 60) + "h " + String(mins % 60).padStart(2, "0") + "m"; };
+  const clockStr = ms => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+  const timeOf = iso => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const pays = p => p !== "Dad" && stats && stats.rate;
+  const money = n => "$" + n.toFixed(2);
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
   async function api(body) {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "clock" }, body)) });
-    return r.json();
+    const j = await r.json(); $("offline").classList.add("hide"); return j;
   }
-  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }
-  function show(id) { ["sWho", "sPin", "sIn", "sOut"].forEach(s => $(s).classList.toggle("hide", s !== id)); }
-  function shiftOf(name) { return open.find(s => s.who === name); }
-  function dur(ms) { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); }
-  function timeOf(iso) { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function show(id) { ["sWho", "sPin", "sIn", "sOut", "sDone"].forEach(s => $(s).classList.toggle("hide", s !== id)); document.body.style.setProperty("--c", who ? col(who) : "#FF6B2C"); }
 
   function drawPeople() {
     $("people").innerHTML = people.map(p => { const s = shiftOf(p); return `
-      <button class="person ${s ? "in" : ""}" onclick="pick('${p}')"><b>${p}</b><small>${s ? "In · " + dur(Date.now() - new Date(s.since)) : "Out"}</small></button>`; }).join("");
-    $("onList").innerHTML = open.length ? open.map(s => `
-      <div class="row"><span><span class="dot"></span><b>${s.who}</b> · ${s.job}</span><span>since ${timeOf(s.since)} · <b>${dur(Date.now() - new Date(s.since))}</b></span></div>`).join("")
-      : `<p class="sub" style="margin:0">Nobody is clocked in.</p>`;
+      <button class="p ${s ? "in" : ""}" style="--c:${col(p)}" onclick="pick('${p}')">${avatar(p)}<b>${p}</b>
+        <small>${s ? "● " + clockStr(Date.now() - new Date(s.since)) : "OFF"}</small></button>`; }).join("");
+    if (!stats) { $("board").innerHTML = `<p class="lbl" style="margin:0">Loading…</p>`; return; }
+    $("board").innerHTML = people.map(p => {
+      const s = shiftOf(p), live = s ? (Date.now() - new Date(s.since)) / 60000 : 0;
+      const t = stats.today[p] + live, w = stats.week[p] + live;
+      const sub = s ? `<span class="on-tag" style="--c:${col(p)}">● ${s.job.toUpperCase()}</span>` : "";
+      const tv = pays(p) ? `${hm(t)}<small class="money">${money(t / 60 * stats.rate)}</small>` : `${hm(t)}<small>&nbsp;</small>`;
+      const wv = pays(p) ? `${hm(w)}<small class="money">${money(w / 60 * stats.rate)}</small>` : `${hm(w)}<small>&nbsp;</small>`;
+      return `<div class="row">${avatar(p)}<div class="n">${p}<small>${sub}</small></div><div class="v">${tv}</div><div class="v">${wv}</div></div>`;
+    }).join("");
   }
   async function refresh() {
-    try { const r = await api({ op: "status" }); if (r.ok) { people = r.people; jobs = r.jobs; open = r.open; drawPeople(); } }
-    catch (e) { $("onList").innerHTML = `<p class="sub" style="margin:0">Can't reach the clock right now.</p>`; }
+    try { const r = await api({ op: "status" }); if (r.ok) { people = r.people; jobs = r.jobs; open = r.open; stats = r.stats; drawPeople(); } }
+    catch (e) { $("offline").classList.remove("hide"); }
   }
 
   function home() { who = null; pin = ""; job = null; show("sWho"); drawPeople(); }
-  function pick(p) { who = p; pin = ""; $("pinWho").textContent = p; $("pinErr").textContent = ""; drawDots(); show("sPin"); }
+  function pick(p) {
+    who = p; pin = ""; buzz(10);
+    $("pinWho").innerHTML = avatar(p) + `<h2>Hi ${p}!</h2>`; $("pinMsg").textContent = ""; $("pinMsg").className = "msg";
+    drawDots(); show("sPin");
+  }
   function drawDots() { $("dots").innerHTML = Array.from({ length: Math.max(4, pin.length) }, (_, i) => `<span class="${i < pin.length ? "f" : ""}"></span>`).join(""); }
-  $("pad").innerHTML = ["1","2","3","4","5","6","7","8","9","⌫","0","OK"].map(k => `<button onclick="key('${k}')">${k}</button>`).join("");
+  $("pad").innerHTML = ["1","2","3","4","5","6","7","8","9","⌫","0","GO"].map(k =>
+    `<button class="${k === "GO" ? "ok" : k === "⌫" ? "del" : ""}" onclick="key('${k}')">${k}</button>`).join("");
   function key(k) {
-    if (busy) return;
+    if (busy) return; buzz(8);
     if (k === "⌫") pin = pin.slice(0, -1);
-    else if (k === "OK") return checkPin();
+    else if (k === "GO") return checkPin();
     else if (pin.length < 6) pin += k;
     drawDots();
   }
-  document.addEventListener("keydown", e => { if ($("sPin").classList.contains("hide")) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("⌫"); else if (e.key === "Enter") key("OK"); });
+  document.addEventListener("keydown", e => {
+    if ($("sPin").classList.contains("hide")) return;
+    if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("⌫"); else if (e.key === "Enter") key("GO");
+  });
+  function bad(msg) { $("pinMsg").className = "msg"; $("pinMsg").textContent = msg; pin = ""; drawDots(); const d = $("dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); buzz([60, 40, 60]); }
 
   async function checkPin() {
-    if (pin.length < 4) { $("pinErr").textContent = "PINs are at least 4 digits."; return; }
-    busy = true; $("pinErr").textContent = "Checking…";
+    if (pin.length < 4) return bad("PINs are at least 4 digits.");
+    busy = true; $("pinMsg").className = "msg ok"; $("pinMsg").textContent = "Checking…";
     try {
       const r = await api({ op: "check", who, pin });
-      if (!r.ok) { $("pinErr").textContent = r.error || "Try again."; pin = ""; drawDots(); return; }
-      open = r.open; $("pinErr").textContent = "";
+      if (!r.ok) return bad(r.error || "Try again.");
+      open = r.open; $("pinMsg").textContent = "";
       shiftOf(who) ? showOut() : showIn();
-    } catch (e) { $("pinErr").textContent = "Can't reach the clock. Check the internet and try again."; }
+    } catch (e) { bad("Can't reach the clock. Check the Wi-Fi."); }
     finally { busy = false; }
   }
 
   function showIn() {
-    job = null; $("inErr").textContent = ""; $("inBtn").disabled = true;
-    $("jobs").innerHTML = jobs.map(j => `<button class="job" onclick="pickJob(this)">${j}</button>`).join("");
+    job = null; $("inMsg").textContent = ""; $("inBtn").disabled = true;
+    $("jobs").innerHTML = jobs.map(j => `<button class="job" onclick="pickJob(this)" data-j="${j}"><i>${JOB_ICONS[j] || "⭐"}</i>${j}</button>`).join("");
     show("sIn");
   }
-  function pickJob(b) { job = b.textContent; document.querySelectorAll(".job").forEach(x => x.classList.toggle("on", x === b)); $("inBtn").disabled = false; }
+  function pickJob(b) { job = b.dataset.j; buzz(8); document.querySelectorAll(".job").forEach(x => x.classList.toggle("on", x === b)); $("inBtn").disabled = false; }
   async function clockIn() {
-    if (!job || busy) return; busy = true; $("inBtn").disabled = true; $("inErr").textContent = "";
+    if (!job || busy) return; busy = true; $("inBtn").disabled = true; $("inMsg").textContent = "";
     try {
       const r = await api({ op: "in", who, pin, job });
-      if (!r.ok) { $("inErr").textContent = r.error; $("inBtn").disabled = false; return; }
-      open = r.open; toast(`⏱️ ${who} clocked in: ${job}`); home();
-    } catch (e) { $("inErr").textContent = "Didn't go through. Try again."; $("inBtn").disabled = false; }
+      if (!r.ok) { $("inMsg").textContent = r.error; $("inBtn").disabled = false; return; }
+      open = r.open; buzz(30);
+      done("🚀", `${who} is on the clock!`, "0:00", `${JOB_ICONS[job] || ""} ${job} · started ${timeOf(new Date().toISOString())}`);
+      burst();
+    } catch (e) { $("inMsg").textContent = "Didn't go through. Try again."; $("inBtn").disabled = false; }
     finally { busy = false; }
   }
 
   function showOut() {
-    const s = shiftOf(who); $("outWho").textContent = who; $("notes").value = ""; $("fixMin").value = ""; $("outErr").textContent = "";
-    $("outSub").textContent = `${s.job} · since ${timeOf(s.since)}`;
-    const hrs = (Date.now() - new Date(s.since)) / 3600000;
-    $("fixBox").classList.toggle("hide", hrs < 4);           // long shift? probably forgot to clock out
-    show("sOut"); tick();
+    const s = shiftOf(who);
+    $("outLabel").textContent = `${who} · since ${timeOf(s.since)}`;
+    $("outJob").textContent = (JOB_ICONS[s.job] || "") + " " + s.job;
+    $("notes").value = ""; $("fixMin").value = ""; $("outMsg").textContent = "";
+    $("fixBox").classList.toggle("hide", (Date.now() - new Date(s.since)) / 3600000 < 4);   // long shift? probably forgot
+    show("sOut"); tickTimer();
   }
+  function toggleFix() { $("fixBox").classList.toggle("hide"); }
   async function clockOut() {
-    if (busy) return; busy = true; $("outBtn").disabled = true; $("outErr").textContent = "";
+    if (busy) return; busy = true; $("outBtn").disabled = true; $("outMsg").textContent = "";
     try {
       const r = await api({ op: "out", who, pin, notes: $("notes").value.trim(), minutes: $("fixMin").value || "" });
-      if (!r.ok) { $("outErr").textContent = r.error; return; }
-      open = r.open; toast(`✅ ${who} clocked out: ${r.minutes} min saved`); home();
-    } catch (e) { $("outErr").textContent = "Didn't go through. Try again."; }
+      if (!r.ok) { $("outMsg").textContent = r.error; return; }
+      open = r.open; if (r.stats) stats = r.stats; buzz([30, 50, 30]);
+      const earned = pays(who) ? ` · ${money(r.minutes / 60 * stats.rate)} earned` : "";
+      done("🏆", `Nice work, ${who}!`, hm(r.minutes), `Saved to the sheet${earned}`);
+      burst();
+    } catch (e) { $("outMsg").textContent = "Didn't go through. Try again."; }
     finally { busy = false; $("outBtn").disabled = false; }
   }
   async function cancelShift() {
     if (busy || !confirm(`Remove ${who}'s clock-in without saving any time?`)) return; busy = true;
-    try { const r = await api({ op: "cancel", who, pin }); if (r.ok) { open = r.open; toast("Clock-in removed"); home(); } else $("outErr").textContent = r.error; }
+    try { const r = await api({ op: "cancel", who, pin }); if (r.ok) { open = r.open; home(); } else $("outMsg").textContent = r.error; }
     finally { busy = false; }
   }
-
-  function tick() {
-    const d = new Date();
-    $("now").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    $("today").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
-    const s = who && shiftOf(who); if (s) $("timer").textContent = dur(d - new Date(s.since));
-    if (!$("sWho").classList.contains("hide")) drawPeople();
+  function done(emoji, title, stat, sub) {
+    $("doneEmoji").textContent = emoji; $("doneTitle").textContent = title; $("doneStat").textContent = stat; $("doneSub").textContent = sub;
+    show("sDone"); clearTimeout(window.__home); window.__home = setTimeout(() => { if (!$("sDone").classList.contains("hide")) home(); }, 8000);
+    refresh();
   }
-  setInterval(tick, 15000); setInterval(refresh, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); tick(); } });
+
+  function tickTimer() {
+    const s = who && shiftOf(who); if (!s || $("sOut").classList.contains("hide")) return;
+    const ms = Date.now() - new Date(s.since);
+    $("timer").textContent = clockStr(ms);
+    $("arc").style.strokeDashoffset = 603.2 * (1 - (ms % 3600000) / 3600000);    // ring fills once per hour
+    $("earn").textContent = pays(who) ? money(ms / 3600000 * stats.rate) : "";
+  }
+  function tick() {
+    const d = new Date(), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(" ");
+    $("now").innerHTML = t[0] + (t[1] ? `<small>${t[1]}</small>` : "");
+    $("today").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    tickTimer();
+    if (!$("sWho").classList.contains("hide") && d.getSeconds() % 5 === 0) drawPeople();
+  }
+
+  // confetti in brand colors
+  const fx = $("fx"), cx = fx.getContext("2d"); let bits = [];
+  function size() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+  addEventListener("resize", size); size();
+  function burst() {
+    const c = [col(who), "#FFD23F", "#7CE0C3", "#FF6B2C", "#ffffff"];
+    for (let i = 0; i < 120; i++) bits.push({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4,
+      r: Math.random() * 6 + 3, c: c[i % c.length], a: Math.random() * 6, life: 90 + Math.random() * 40 });
+    if (bits.length === 120) requestAnimationFrame(anim);
+  }
+  function anim() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    bits = bits.filter(b => b.life-- > 0);
+    bits.forEach(b => { b.vy += .45; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += .2;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.fillRect(-b.r, -b.r / 2, b.r * 2, b.r); cx.restore(); });
+    if (bits.length) requestAnimationFrame(anim); else cx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  setInterval(tick, 1000); setInterval(refresh, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   tick(); drawPeople(); refresh();
 </script>
 </body>

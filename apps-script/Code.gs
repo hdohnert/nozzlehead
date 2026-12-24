@@ -249,7 +249,7 @@ var CLOCK_JOBS = ['Set up a print', 'Take off & clean up', 'Pack & label', 'Sell
 function clock_(o) {
   var tz = 'America/New_York';
   var sh = tab_(CLOCK_TAB, ['Who', 'Clocked in', 'Job']);
-  if (o.op === 'status') return { ok: true, people: CLOCK_PEOPLE, jobs: CLOCK_JOBS, open: openShifts_(sh) };
+  if (o.op === 'status') return { ok: true, people: CLOCK_PEOPLE, jobs: CLOCK_JOBS, open: openShifts_(sh), stats: clockStats_(tz) };
 
   var who = CLOCK_PEOPLE.indexOf(o.who) >= 0 ? o.who : null;
   if (!who) return { ok: false, error: 'Pick a name.' };
@@ -289,10 +289,32 @@ function clock_(o) {
       hs.getRange(r, 1, 1, 4).setValues([[day, who, rows[row - 1][2], mins]]);
       hs.getRange(r, 7).setValue(note);
       sh.deleteRow(row);
-      return { ok: true, minutes: mins, open: openShifts_(sh) };
+      SpreadsheetApp.flush();
+      return { ok: true, minutes: mins, open: openShifts_(sh), stats: clockStats_(tz) };
     }
     return { ok: false, error: 'Unknown action.' };
   } finally { lock.releaseLock(); }
+}
+// Minutes worked today and this week (Mon–Sun) per person, plus the hourly rate (Boys' hours B5).
+function clockStats_(tz) {
+  var hs = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(HOURS_TAB);
+  var rate = Number(hs.getRange('B5').getValue()) || 0;
+  var n = hs.getLastRow() - HOURS_FIRST_ROW + 1, out = { rate: rate, today: {}, week: {} };
+  CLOCK_PEOPLE.forEach(function (p) { out.today[p] = 0; out.week[p] = 0; });
+  if (n < 1) return out;
+  var now = new Date(), today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  var dow = Number(Utilities.formatDate(now, tz, 'u'));                     // 1 = Monday
+  var monday = new Date(Utilities.formatDate(now, tz, 'yyyy/MM/dd')); monday.setDate(monday.getDate() - (dow - 1));
+  hs.getRange(HOURS_FIRST_ROW, 1, n, 4).getValues().forEach(function (r) {
+    if (!(r[0] instanceof Date) || !r[3]) return;
+    var d = Utilities.formatDate(r[0], tz, 'yyyy-MM-dd'), mins = Number(r[3]) || 0;
+    CLOCK_PEOPLE.forEach(function (p) {
+      if (String(r[1]).indexOf(p) < 0) return;                              // "Justin and Ethan" counts for both
+      if (d === today) out.today[p] += mins;
+      if (new Date(Utilities.formatDate(r[0], tz, 'yyyy/MM/dd')) >= monday) out.week[p] += mins;
+    });
+  });
+  return out;
 }
 function openShifts_(sh) {
   return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0]; })

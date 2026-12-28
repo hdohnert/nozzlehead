@@ -97,7 +97,11 @@
   function draw() {
     const lines = LBCart.lines();
     document.getElementById("empty").classList.toggle("hide", lines.length > 0);
-    document.getElementById("filled").classList.toggle("hide", lines.length === 0);
+    // cart.html?form=1 shows the checkout form with an empty cart (so text-message reviewers can see the opt-ins)
+    const formOnly = lines.length === 0 && new URLSearchParams(location.search).has("form");
+    document.getElementById("filled").classList.toggle("hide", lines.length === 0 && !formOnly);
+    document.getElementById("lines").parentElement.classList.toggle("hide", formOnly);
+    if (formOnly) document.getElementById("empty").classList.add("hide");
     document.getElementById("lines").innerHTML = lines.map(l => `
       <div class="line">
         <div class="e">${l.p.emoji}</div>
@@ -109,6 +113,7 @@
   }
 
   function placeOrder(e) {
+    if (!LBCart.lines().length) { lbToast("Your cart is empty. Add a print first 🦖"); return; }
     const name = document.getElementById("nm").value.trim();
     const email = document.getElementById("em").value.trim();
     const phone = document.getElementById("ph").value.trim();
